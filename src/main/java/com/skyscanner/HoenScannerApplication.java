@@ -4,6 +4,9 @@ import io.dropwizard.core.Application;
 import io.dropwizard.core.setup.Bootstrap;
 import io.dropwizard.core.setup.Environment;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.*;
+
 public class HoenScannerApplication extends Application<HoenScannerConfiguration> {
 
     public static void main(final String[] args) throws Exception {
@@ -16,13 +19,31 @@ public class HoenScannerApplication extends Application<HoenScannerConfiguration
     }
 
     @Override
-    public void initialize(final Bootstrap<HoenScannerConfiguration> bootstrap) {
-
-    }
+    public void initialize(final Bootstrap<HoenScannerConfiguration> bootstrap) {}
 
     @Override
-    public void run(final HoenScannerConfiguration configuration, final Environment environment) {
+    public void run(final HoenScannerConfiguration configuration, final Environment environment) throws Exception {
 
+        ObjectMapper mapper = new ObjectMapper();
+
+        List<SearchResult> cars = Arrays.asList(
+                mapper.readValue(
+                        getClass().getClassLoader().getResource("rental_cars.json"),
+                        SearchResult[].class
+                )
+        );
+
+        List<SearchResult> hotels = Arrays.asList(
+                mapper.readValue(
+                        getClass().getClassLoader().getResource("hotels.json"),
+                        SearchResult[].class
+                )
+        );
+
+        List<SearchResult> searchResults = new ArrayList<>();
+        searchResults.addAll(cars);
+        searchResults.addAll(hotels);
+
+        environment.jersey().register(new SearchResource(searchResults));
     }
-
 }
